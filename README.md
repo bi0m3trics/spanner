@@ -146,7 +146,12 @@ The package includes three `lidR::segment_trees()`-compatible point-cloud tree s
 - `allometric_random_walker()`: seeded least-cost graph growth using eight neighbors per point.
 - `allometric_supervoxel_segment()`: supervoxel graph segmentation with backfilling and small-island cleanup followed by apex-preserving cleanup of weak, contested crown edges.
 
-Both methods locate treetops in normalized heights using a window of
+Li geodesic uses the paper’s baseline treetop window by default. Use
+`allometric_li_geodesic(seed_mode = "higher_recall")` to select the alternative
+window tested in Arizona. On 79 held-out plots it matched 283 more SegmentAnyTree
+tops and produced 313 more unmatched tops. Supplying `seeds` overrides either window.
+
+Random walker and supervoxel locate treetops in normalized heights using a window of
 `pmax(2, 1.85 + 0.074 * z)` metres and a default minimum height of 2 m.
 You can supply your own treetops with `seeds`. To reproduce earlier package
 defaults, use `allometric_random_walker(k = 15, seed_window = NULL)` or

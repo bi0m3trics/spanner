@@ -201,6 +201,11 @@
 #' @param use_connected_components If `TRUE`, penalize transitions across sparse
 #'   connected components.
 #' @param min_component_size Minimum in-crown connected component size to keep.
+#' @param seed_mode Automatic treetop selection for normalized heights in metres.
+#'   `"baseline"` (default) uses a local-maximum window of
+#'   `min(8, max(2, 2 + 0.08 * z))` at height `z`. `"higher_recall"` uses
+#'   `max(2, 1.85 + 0.074 * z)`. Both use `hmin`. Supplied `seeds` take
+#'   precedence. The geodesic growth settings are the same for both modes.
 #' @param omp Logical or `NULL`. If `NULL` (default), OpenMP is enabled on
 #'   Windows/Linux and disabled on macOS. If `TRUE`/`FALSE`, this overrides the
 #'   OS default.
@@ -255,8 +260,11 @@ allometric_li_geodesic <- function(
   min_component_size = 3,
   omp = NULL,
   crown_profile = c("beta", "parabolic", "cone"),
-  verbose = FALSE
+  verbose = FALSE,
+  seed_mode = c("baseline", "higher_recall")
 ) {
+  seed_mode <- match.arg(seed_mode)
+  seed_window <- if (seed_mode == "higher_recall") .crown_seed_window else NULL
   .assert_scalar_numeric(hmin, "hmin", lower = 0)
   .assert_scalar_integerish(k, "k", lower = 2)
   .assert_scalar_numeric(max_jump, "max_jump", lower = 0, lower_open = TRUE)
@@ -303,7 +311,7 @@ allometric_li_geodesic <- function(
       stop("Point cloud contains non-finite coordinates; clean input before allometric_li_geodesic().", call. = FALSE)
     }
 
-    seeds_df <- .coerce_seed_xyz(seeds, las, hmin = hmin)
+    seeds_df <- .coerce_seed_xyz(seeds, las, hmin = hmin, seed_window = seed_window)
 
     if (nrow(seeds_df) == 0L) {
       return(rep(NA_integer_, n))

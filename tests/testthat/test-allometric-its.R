@@ -25,6 +25,26 @@ test_that("automatic seeding reproduces the two-site assessment settings", {
   }
 })
 
+test_that("Li geodesic preserves baseline labels and can resolve a second peak", {
+  xy <- expand.grid(X = seq(-1, 2.5, by = .05), Y = seq(-1, 1, by = .05))
+  xy$Z <- with(xy, pmax(0, 12 - 65 * sqrt(X^2 + Y^2),
+                        10 - 7 * sqrt((X - 1.35)^2 + Y^2)))
+  las <- lidR::LAS(xy)
+  paper <- lidR::locate_trees(las, lidR::lmf(function(z) pmin(8, pmax(2, 2 + .08*z)), hmin = 2))
+  trial <- lidR::locate_trees(las, lidR::lmf(function(z) pmax(2, 1.85 + .074*z), hmin = 2))
+  expect_equal(nrow(paper), 1L)
+  expect_equal(nrow(trial), 2L)
+  baseline <- allometric_li_geodesic()(las)
+  higher <- allometric_li_geodesic(seed_mode = "higher_recall")(las)
+  expect_identical(baseline, allometric_li_geodesic(seeds = paper)(las))
+  expect_identical(higher, allometric_li_geodesic(seeds = trial)(las))
+  expect_false(identical(higher, baseline))
+  expect_identical(allometric_li_geodesic(seeds = paper, seed_mode = "higher_recall")(las), baseline)
+  expect_identical(allometric_li_geodesic(hmin = 11, seed_mode = "higher_recall")(las),
+                   allometric_li_geodesic(hmin = 11, seeds = paper)(las))
+  expect_error(allometric_li_geodesic(seed_mode = "unknown"), "arg")
+})
+
 test_that("mixed conifer fixture is readable", {
   skip_if_not_installed("lidR")
 

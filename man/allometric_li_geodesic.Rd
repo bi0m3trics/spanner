@@ -21,7 +21,8 @@ allometric_li_geodesic(
   min_component_size = 3,
   omp = NULL,
   crown_profile = c("beta", "parabolic", "cone"),
-  verbose = FALSE
+  verbose = FALSE,
+  seed_mode = c("baseline", "higher_recall")
 )
 }
 \arguments{
@@ -63,6 +64,12 @@ OS default.}
 \code{"cone"}) or a custom function.}
 
 \item{verbose}{If \code{TRUE}, emit high-level progress messages in R.}
+
+\item{seed_mode}{Automatic treetop selection for normalized heights in metres.
+\code{"baseline"} (default) uses a local-maximum window of
+\code{min(8, max(2, 2 + 0.08 * z))} at height \code{z}. \code{"higher_recall"} uses
+\code{max(2, 1.85 + 0.074 * z)}. Both use \code{hmin}. Supplied \code{seeds} take
+precedence. The geodesic growth settings are the same for both modes.}
 }
 \value{
 A \code{PointCloudBased} \code{IndividualTreeSegmentation} algorithm object.

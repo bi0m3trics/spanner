@@ -2,6 +2,9 @@
 
 ## Airborne crown segmentation
 
+- Added an opt-in `seed_mode = "higher_recall"` to `allometric_li_geodesic()`.
+  The default uses the paper's original local-maximum window.
+
 - Added `supervoxel_edge_cleanup()` for contested, weakly supported crown-edge
   cells, preserving each crown's apex cell and retained tree IDs.
 - Added the separate experimental `supervoxel_split_crowns()` supported-peak and
