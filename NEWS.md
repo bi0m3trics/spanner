@@ -1,5 +1,25 @@
 # spanner 2.0.0
 
+## Airborne crown segmentation
+
+- Added `supervoxel_edge_cleanup()` for contested, weakly supported crown-edge
+  cells, preserving each crown's apex cell and retained tree IDs.
+- Added the separate experimental `supervoxel_split_crowns()` supported-peak and
+  saddle rule. Splitting can trade precision for recall and remains opt-in.
+- Random walker now defaults to eight neighbors. Both random walker and
+  supervoxel use a height-dependent local-maximum window of
+  `pmax(2, 1.85 + 0.074 * z)` metres for automatic seeds.
+- Supervoxel enables edge cleanup by default; supported-peak splitting remains
+  experimental and off. To recover the earlier package defaults, set
+  `seed_window = NULL` and either `k = 15` (walker) or `edge_cleanup = FALSE`
+  (supervoxel). Explicit seed coordinates still take precedence.
+- Ported the assessment's C++ implementations to registered Rcpp interfaces,
+  removing the separate Windows DLL requirement. Sparse cell and label indexing
+  avoid allocations proportional to coordinate extent or maximum tree ID.
+- Post-processors preserve point order, XYZ, other attributes and unclassified
+  labels, and do not modify the input LAS by reference. Boundary, support,
+  integer-overflow and empty-input cases have targeted regression tests.
+
 ## New staged TLS/MLS pipeline
 
 spanner 2.0 adds an explicit five-stage workflow for terrestrial and mobile

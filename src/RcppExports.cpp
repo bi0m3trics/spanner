@@ -304,6 +304,8 @@ END_RCPP
 RcppExport SEXP cpp_allometric_li_geodesic(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 RcppExport SEXP cpp_allometric_random_walker(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 RcppExport SEXP cpp_allometric_supervoxel_segment(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+RcppExport SEXP cpp_supervoxel_edge_cleanup(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+RcppExport SEXP cpp_supervoxel_split_crowns(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 
 static const R_CallMethodDef CallEntries[] = {
     {"_spanner_C_eigen_in_sphere", (DL_FUNC) &_spanner_C_eigen_in_sphere, 4},
@@ -326,6 +328,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"cpp_allometric_li_geodesic",        (DL_FUNC) &cpp_allometric_li_geodesic,        20},
     {"cpp_allometric_random_walker",      (DL_FUNC) &cpp_allometric_random_walker,      18},
     {"cpp_allometric_supervoxel_segment", (DL_FUNC) &cpp_allometric_supervoxel_segment, 19},
+    {"cpp_supervoxel_edge_cleanup", (DL_FUNC) &cpp_supervoxel_edge_cleanup, 6},
+    {"cpp_supervoxel_split_crowns", (DL_FUNC) &cpp_supervoxel_split_crowns, 14},
     {NULL, NULL, 0}
 };
 

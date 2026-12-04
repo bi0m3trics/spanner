@@ -19,7 +19,12 @@ allometric_supervoxel_segment(
   density_weight = 1,
   allometry_weight = 1.9,
   crown_profile = c("beta", "parabolic", "cone"),
-  verbose = FALSE
+  verbose = FALSE,
+  edge_cleanup = TRUE,
+  crown_splitting = FALSE,
+  edge_cleanup_args = list(),
+  crown_splitting_args = list(),
+  seed_window = .crown_seed_window
 )
 }
 \arguments{
@@ -54,6 +59,15 @@ allometric_supervoxel_segment(
 \code{"cone"}) or a custom function.}
 
 \item{verbose}{If \code{TRUE}, emit high-level progress messages in R.}
+\item{edge_cleanup}{Apply apex-preserving contested-cell edge cleanup after segmentation (default). Set to \code{FALSE} to return the untrimmed labels.}
+\item{crown_splitting}{Apply the separate experimental supported-peak splitter after edge cleanup, if enabled. Default FALSE.}
+\item{edge_cleanup_args}{Named settings for \code{\link{supervoxel_edge_cleanup}}, excluding the LAS and attribute arguments. Requires \code{edge_cleanup = TRUE}.}
+\item{crown_splitting_args}{Named settings for \code{\link{supervoxel_split_crowns}}, excluding the LAS and attribute arguments. Requires \code{crown_splitting = TRUE}.}
+
+\item{seed_window}{Local-maximum search window in metres when \code{seeds = NULL}.
+Defaults to \code{max(2, 1.85 + 0.074 * z)} at height \code{z} metres. Accepts a
+positive width or a vectorized height function. Set to \code{NULL} for the
+previous window. Supplying treetops bypasses automatic seeding.}
 }
 \value{
 A \code{PointCloudBased} \code{IndividualTreeSegmentation} algorithm object.

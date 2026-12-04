@@ -82,17 +82,28 @@
   out
 }
 
-.coerce_seed_xyz <- function(seeds, las, hmin) {
+.crown_seed_window <- function(z) {
+  pmax(2, 1.85 + 0.074 * z)
+}
+
+.coerce_seed_xyz <- function(seeds, las, hmin, seed_window = NULL) {
   xyz <- .extract_xyz(las)
+
+  if (is.null(seeds) && !is.null(seed_window)) {
+    seeds <- lidR::locate_trees(las, lidR::lmf(ws = seed_window, hmin = hmin))
+  }
 
   if (is.null(seeds)) {
     seeds_df <- .derive_seeds_lmf(las, hmin = hmin)
   } else if (inherits(seeds, "sf")) {
+    if (nrow(seeds) == 0L) {
+      return(data.frame(X = numeric(), Y = numeric(), Z = numeric()))
+    }
     coords <- sf::st_coordinates(seeds)
     seeds_df <- data.frame(
       X = as.numeric(coords[, 1]),
       Y = as.numeric(coords[, 2]),
-      Z = NA_real_
+      Z = rep(NA_real_, nrow(coords))
     )
     z_name <- intersect(c("Z", "z", "Height", "height", "tree_height"), names(seeds))
     if (length(z_name) > 0L) {
@@ -105,7 +116,7 @@
     seeds_df <- data.frame(
       X = as.numeric(seeds$X),
       Y = as.numeric(seeds$Y),
-      Z = if ("Z" %in% names(seeds)) as.numeric(seeds$Z) else NA_real_
+      Z = if ("Z" %in% names(seeds)) as.numeric(seeds$Z) else rep(NA_real_, nrow(seeds))
     )
   } else {
     stop("'seeds' must be NULL, an sf object, or a data.frame with X/Y columns.", call. = FALSE)
@@ -350,6 +361,10 @@ allometric_li_geodesic <- function(
 #'
 #' @inheritParams allometric_li_geodesic
 #' @param alpha XY-distance edge-cost weight.
+#' @param seed_window Local-maximum search window in metres when `seeds = NULL`.
+#'   Defaults to `max(2, 1.85 + 0.074 * z)` at height `z` metres. Accepts a
+#'   positive width or a vectorized height function. Set to `NULL` for the
+#'   previous window. Supplying treetops bypasses automatic seeding.
 #' @param beta Vertical-separation edge-cost weight.
 #' @param gamma Eigenfeature-contrast edge-cost weight.
 #' @param delta Allometric-exceedance soft-penalty weight (additive to edge
@@ -372,7 +387,7 @@ allometric_li_geodesic <- function(
 #'   allometric_random_walker(
 #'     seeds = NULL,
 #'     hmin = 2,
-#'     k = 15,
+#'     k = 8,
 #'     alpha = 1,
 #'     beta = 0.5,
 #'     gamma = 0.5,
@@ -390,7 +405,7 @@ allometric_li_geodesic <- function(
 allometric_random_walker <- function(
   seeds = NULL,
   hmin = 2,
-  k = 15,
+  k = 8,
   alpha = 1,
   beta = 0.5,
   gamma = 0.5,
@@ -401,7 +416,8 @@ allometric_random_walker <- function(
   eigen_radius = 1.0,
   density_radius = 1.0,
   crown_profile = c("beta", "parabolic", "cone"),
-  verbose = FALSE
+  verbose = FALSE,
+  seed_window = .crown_seed_window
 ) {
   .assert_scalar_numeric(hmin, "hmin", lower = 0)
   .assert_scalar_integerish(k, "k", lower = 2)
@@ -431,7 +447,7 @@ allometric_random_walker <- function(
     }
 
     xyz <- .extract_xyz(las)
-    seeds_df <- .coerce_seed_xyz(seeds, las, hmin = hmin)
+    seeds_df <- .coerce_seed_xyz(seeds, las, hmin = hmin, seed_window = seed_window)
     if (nrow(seeds_df) == 0L) {
       return(rep(NA_integer_, n))
     }
@@ -487,6 +503,15 @@ allometric_random_walker <- function(
 #' @param verticality_weight Weight for verticality differences.
 #' @param density_weight Weight for voxel density-gap penalties.
 #' @param allometry_weight Weight for allometric penalties.
+#' @inheritParams allometric_random_walker
+#' @param edge_cleanup Apply apex-preserving contested-cell edge cleanup after
+#'   segmentation (default). Set to `FALSE` to return the untrimmed labels.
+#' @param crown_splitting Apply the separate experimental supported-peak splitter
+#'   after edge cleanup, if enabled. Defaults to FALSE.
+#' @param edge_cleanup_args Named settings for [supervoxel_edge_cleanup()], excluding
+#'   the LAS and attribute arguments. Requires `edge_cleanup = TRUE`.
+#' @param crown_splitting_args Named settings for [supervoxel_split_crowns()], excluding
+#'   the LAS and attribute arguments. Requires `crown_splitting = TRUE`.
 #'
 #' @return A `PointCloudBased` `IndividualTreeSegmentation` algorithm object.
 #' @export
@@ -532,7 +557,12 @@ allometric_supervoxel_segment <- function(
   density_weight = 1,
   allometry_weight = 1.9,
   crown_profile = c("beta", "parabolic", "cone"),
-  verbose = FALSE
+  verbose = FALSE,
+  edge_cleanup = TRUE,
+  crown_splitting = FALSE,
+  edge_cleanup_args = list(),
+  crown_splitting_args = list(),
+  seed_window = .crown_seed_window
 ) {
   .assert_scalar_numeric(hmin, "hmin", lower = 0)
   .assert_scalar_numeric(voxel_size, "voxel_size", lower = 0, lower_open = TRUE)
@@ -546,6 +576,8 @@ allometric_supervoxel_segment <- function(
   .assert_scalar_numeric(verticality_weight, "verticality_weight", lower = 0)
   .assert_scalar_numeric(density_weight, "density_weight", lower = 0)
   .assert_scalar_numeric(allometry_weight, "allometry_weight", lower = 0)
+  .sv_options(edge_cleanup, edge_cleanup_args, .sv_edge_ids, 'edge_cleanup')
+  .sv_options(crown_splitting, crown_splitting_args, .sv_split_ids, 'crown_splitting')
   if (!is.logical(verbose) || length(verbose) != 1L) {
     stop("'verbose' must be TRUE/FALSE.", call. = FALSE)
   }
@@ -563,7 +595,7 @@ allometric_supervoxel_segment <- function(
     }
 
     xyz <- .extract_xyz(las)
-    seeds_df <- .coerce_seed_xyz(seeds, las, hmin = hmin)
+    seeds_df <- .coerce_seed_xyz(seeds, las, hmin = hmin, seed_window = seed_window)
     if (nrow(seeds_df) == 0L) {
       return(rep(NA_integer_, n))
     }
@@ -596,6 +628,11 @@ allometric_supervoxel_segment <- function(
       PACKAGE = "spanner"
     )
 
+    ids <- .check_algorithm_output(ids, n)
+    if (edge_cleanup)
+      ids <- do.call(.sv_edge_ids, c(list(xyz = xyz, ids = ids), edge_cleanup_args))
+    if (crown_splitting)
+      ids <- do.call(.sv_split_ids, c(list(xyz = xyz, ids = ids), crown_splitting_args))
     .check_algorithm_output(ids, n)
   }
 

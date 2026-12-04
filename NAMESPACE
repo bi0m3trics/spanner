@@ -3,6 +3,8 @@
 export(allometric_li_geodesic)
 export(allometric_random_walker)
 export(allometric_supervoxel_segment)
+export(supervoxel_edge_cleanup)
+export(supervoxel_split_crowns)
 export(assess_tree_quality)
 export(assign_crop)
 export(assign_graph)

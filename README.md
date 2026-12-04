@@ -143,8 +143,16 @@ Citation: Girvetz EH, and Greco SE. 2007. How to define a patch: a spatial model
 The package includes three `lidR::segment_trees()`-compatible point-cloud tree segmentation algorithms for normalized ALS data:
 
 - `allometric_li_geodesic()`: Li-style top-down segmentation with allometric crown envelopes and a local geodesic graph.
-- `allometric_random_walker()`: seeded diffusion-based segmentation with sparse local-candidate scoring.
-- `allometric_supervoxel_segment()`: supervoxel graph segmentation with backfilling and small-island cleanup to reduce unclassified crown speckles.
+- `allometric_random_walker()`: seeded least-cost graph growth using eight neighbors per point.
+- `allometric_supervoxel_segment()`: supervoxel graph segmentation with backfilling and small-island cleanup followed by apex-preserving cleanup of weak, contested crown edges.
+
+Both methods locate treetops in normalized heights using a window of
+`pmax(2, 1.85 + 0.074 * z)` metres and a default minimum height of 2 m.
+You can supply your own treetops with `seeds`. To reproduce earlier package
+defaults, use `allometric_random_walker(k = 15, seed_window = NULL)` or
+`allometric_supervoxel_segment(edge_cleanup = FALSE, seed_window = NULL)`.
+Supported-peak crown splitting is experimental and defaults to off.
+
 
 ## Canopy and Woody-Structure Helpers
 

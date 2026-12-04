@@ -7,7 +7,7 @@
 allometric_random_walker(
   seeds = NULL,
   hmin = 2,
-  k = 15,
+  k = 8,
   alpha = 1,
   beta = 0.5,
   gamma = 0.5,
@@ -18,7 +18,8 @@ allometric_random_walker(
   eigen_radius = 1,
   density_radius = 1,
   crown_profile = c("beta", "parabolic", "cone"),
-  verbose = FALSE
+  verbose = FALSE,
+  seed_window = .crown_seed_window
 )
 }
 \arguments{
@@ -54,6 +55,11 @@ locally sparse / air-gap regions).}
 \code{"cone"}) or a custom function.}
 
 \item{verbose}{If \code{TRUE}, emit high-level progress messages in R.}
+
+\item{seed_window}{Local-maximum search window in metres when \code{seeds = NULL}.
+Defaults to \code{max(2, 1.85 + 0.074 * z)} at height \code{z} metres. Accepts a
+positive width or a vectorized height function. Set to \code{NULL} for the
+previous window. Supplying treetops bypasses automatic seeding.}
 }
 \value{
 A \code{PointCloudBased} \code{IndividualTreeSegmentation} algorithm object.
@@ -79,7 +85,7 @@ las_rw <- lidR::segment_trees(
   allometric_random_walker(
     seeds = NULL,
     hmin = 2,
-    k = 15,
+    k = 8,
     alpha = 1,
     beta = 0.5,
     gamma = 0.5,
