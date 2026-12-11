@@ -156,13 +156,17 @@ std::vector< std::vector<int> > build_knn(const NumericVector& x,
       continue;
     }
 
-    std::sort(dist_idx.begin(), dist_idx.end(),
-              [](const std::pair<double, int>& a, const std::pair<double, int>& b) {
-                if (a.first == b.first) return a.second < b.second;
-                return a.first < b.first;
-              });
-
     int take = std::min(k, static_cast<int>(dist_idx.size()));
+    // Preserve the full-sort prefix, including point-index ordering at ties.
+    auto nearer = [](const std::pair<double, int>& a, const std::pair<double, int>& b) {
+      if (a.first == b.first) return a.second < b.second;
+      return a.first < b.first;
+    };
+    auto prefix_end = dist_idx.begin() + take;
+    if (prefix_end != dist_idx.end()) {
+      std::nth_element(dist_idx.begin(), prefix_end, dist_idx.end(), nearer);
+    }
+    std::sort(dist_idx.begin(), prefix_end, nearer);
     neigh[static_cast<size_t>(i)].reserve(static_cast<size_t>(take));
     for (int m = 0; m < take; ++m) {
       neigh[static_cast<size_t>(i)].push_back(dist_idx[static_cast<size_t>(m)].second);
