@@ -154,10 +154,8 @@ computed with:
 }
 \examples{
 \donttest{
-LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
-las <- lidR::readTLSLAS(LASfile, select = "xyzcr",
-                        "-filter_with_voxel 0.01")
-sf::st_crs(las) <- 26912
+LASfile <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- lidR::readLAS(LASfile)
 las <- lidR::normalize_height(las, lidR::tin())
 
 pad <- compute_pad_voxels(las, vox_size = 0.5)
