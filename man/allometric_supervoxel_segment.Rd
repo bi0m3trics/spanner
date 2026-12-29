@@ -2,7 +2,7 @@
 % Please edit documentation in R/allometric_algorithms.R
 \name{allometric_supervoxel_segment}
 \alias{allometric_supervoxel_segment}
-\title{Allometric Supervoxel Segmentation}
+\title{Supervoxel}
 \usage{
 allometric_supervoxel_segment(
   seeds = NULL,
@@ -73,11 +73,11 @@ previous window. Supplying treetops bypasses automatic seeding.}
 A \code{PointCloudBased} \code{IndividualTreeSegmentation} algorithm object.
 }
 \description{
-Builds a supervoxel-graph segmentation algorithm for
-\code{\link[lidR:segment_trees]{lidR::segment_trees()}}. Occupied voxels are segmented first and resulting
-IDs are propagated back to points. The implementation includes small-island
-cleanup and backfilling so isolated unlabeled speckles are less likely to be
-left behind inside crowns.
+Supervoxel is a seeded, allometrically constrained graph method for
+\code{\link[lidR:segment_trees]{lidR::segment_trees()}}. It grows crowns on a graph of occupied voxel
+centroids, fills gaps, cleans small islands and maps labels back to
+returns. By default, edge cleanup refines weakly supported, contested
+margins while preserving the treetop cell.
 }
 \examples{
 LASfile <- system.file("extdata", "ALS_Clip.laz", package = "spanner")

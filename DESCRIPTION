@@ -19,8 +19,8 @@ Description: Implements algorithms for terrestrial, mobile, and airborne lidar p
       assignment, classification, and stem-fitting strategies can be swapped without changing the surrounding
       workflow. Additional tools estimate leaf area index, leaf area density, plant area density, canopy
       transmittance, branch and leaf-wood classes, stem volume, tree quality, and targeted stem refits.
-      Airborne lidar individual-tree segmentation is supported through 'lidR'-compatible allometric geodesic,
-      random-walker, and supervoxel algorithms. Compiled C++ back ends provide Hough stem detection,
+      Airborne lidar individual-tree segmentation is supported through 'lidR'-compatible seeded, allometrically constrained
+      graph methods (Geodesic, Geometry-weighted and Supervoxel). Compiled C++ back ends provide Hough stem detection,
       fast nearest-tree assignment, batch cylinder fitting, voxel PAD calculations, and point-cloud geometry
       metrics. Earlier functions such as get_raster_eigen_treelocs(), segment_graph(), classify_stem_points(),
       and segment_stem() remain available for backward compatibility. Built on 'lidR'

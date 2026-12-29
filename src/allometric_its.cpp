@@ -742,16 +742,7 @@ extern "C" SEXP cpp_allometric_li_geodesic(SEXP xSEXP,
   return labels_to_integer_ids(full_label, z, hmin);
 }
 
-// Allometric Random-Walker Segmentation — Dijkstra priority-queue expansion.
-//
-// Replaces the old iterative label-propagation loop with a single-pass
-// Dijkstra-style wavefront seeded at tree tops.  Each edge is weighted by a
-// multi-feature cost (XY distance, vertical separation, eigenfeature contrast,
-// density-gap, and allometric exceedance).  A hard allometric radius cutoff
-// prevents runaway crown growth.  The single-pass design is O(n log n),
-// assigns every reachable point above hmin, and eliminates the three
-// parameters (probability_threshold, max_iterations, tolerance) that only
-// existed to control the iterative design.
+// Geometry-weighted least-cost crown segmentation. Retain the registered ABI.
 extern "C" SEXP cpp_allometric_random_walker(SEXP xSEXP,
                                                SEXP ySEXP,
                                                SEXP zSEXP,

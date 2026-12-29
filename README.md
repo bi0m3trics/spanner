@@ -143,21 +143,35 @@ Citation: Girvetz EH, and Greco SE. 2007. How to define a patch: a spatial model
 
 ## Allometric Airborne Lidar ITS Algorithms
 
-The package includes three `lidR::segment_trees()`-compatible point-cloud tree segmentation algorithms for normalized ALS data:
+For normalized ALS data, `lidR::segment_trees()` accepts three seeded,
+allometrically constrained graph segmentation methods.
 
-- `allometric_li_geodesic()`: Li-style top-down segmentation with allometric crown envelopes and a local geodesic graph.
-- `allometric_random_walker()`: seeded least-cost graph growth using eight neighbors per point.
-- `allometric_supervoxel_segment()`: supervoxel graph segmentation with backfilling and small-island cleanup followed by apex-preserving cleanup of weak, contested crown edges.
+- **Geodesic** (`allometric_li_geodesic()`) uses up to 12 horizontal neighbors per return by default and allows the crown center to move.
+- **Geometry-weighted** (`allometric_geometry_weighted()`) uses up to eight horizontal neighbors per return by default and fixes the crown axis at the treetop.
+- **Supervoxel** (`allometric_supervoxel_segment()`) grows crowns on a graph of voxel centroids and by default refines contested margins while preserving treetop cells.
 
-Li geodesic uses the paper’s baseline treetop window by default. Use
+In geometry-weighted least-cost crown segmentation, a priority queue expands
+the path with the lowest cumulative cost. Each step penalizes horizontal
+separation, absolute height difference, differences in local anisotropy and
+verticality, low density and distance beyond the predicted crown radius.
+`gamma = 0` removes the feature term but still computes the features.
+Growth cannot exceed the local profile radius plus `min(2, 0.4 * crown_a * H^crown_b)`
+metres for treetop height `H`. Later neighbor and nearest-XY gap filling can
+assign points beyond that limit. Returns below `hmin` remain unassigned.
+
+```r
+las_gw <- lidR::segment_trees(las, spanner::allometric_geometry_weighted())
+```
+
+Geodesic uses the paper’s baseline treetop window by default. Use
 `allometric_li_geodesic(seed_mode = "higher_recall")` to select the alternative
 window tested in Arizona. On 79 held-out plots it matched 283 more SegmentAnyTree
 tops and produced 313 more unmatched tops. Supplying `seeds` overrides either window.
 
-Random walker and supervoxel locate treetops in normalized heights using a window of
+Geometry-weighted and Supervoxel locate treetops in normalized heights using a window of
 `pmax(2, 1.85 + 0.074 * z)` metres and a default minimum height of 2 m.
 You can supply your own treetops with `seeds`. To reproduce earlier package
-defaults, use `allometric_random_walker(k = 15, seed_window = NULL)` or
+defaults, use `allometric_geometry_weighted(k = 15, seed_window = NULL)` or
 `allometric_supervoxel_segment(edge_cleanup = FALSE, seed_window = NULL)`.
 Supported-peak crown splitting is experimental and defaults to off.
 

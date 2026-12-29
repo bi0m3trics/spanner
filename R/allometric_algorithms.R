@@ -178,12 +178,12 @@
   )
 }
 
-#' Allometric Li-Style Geodesic Segmentation
+#' Geodesic
 #'
-#' Builds a point-cloud-based individual tree segmentation algorithm object
-#' compatible with [lidR::segment_trees()]. The method is inspired by Li et al.
-#' (2012), with allometric crown constraints, moving crown centers, and
-#' geodesic growing over a local kNN graph.
+#' Geodesic is a seeded, allometrically constrained graph method for
+#' [lidR::segment_trees()]. Inspired by Li et al. (2012), it uses up to 12
+#' horizontal neighbors per return by default and allows the crown center
+#' to move as the crown grows.
 #'
 #' @param seeds Optional seed treetops as `sf` points or `data.frame` with `X`,
 #'   `Y`, and optional `Z`.
@@ -356,16 +356,28 @@ allometric_li_geodesic <- function(
   lidR::plugin_its(f, omp = use_omp, raster_based = FALSE)
 }
 
-#' Allometric Random-Walker Segmentation
+#' Geometry-weighted
 #'
-#' Builds a seeded priority-queue graph segmentation algorithm for
-#' [lidR::segment_trees()]. Seeds are expanded via a Dijkstra-style wavefront
-#' using multi-feature weighted edge costs — XY distance, vertical separation,
-#' local eigenfeature contrast, density-gap, and allometric exceedance — combined
-#' with a hard allometric crown-size cutoff. The single-pass O(n log n) design
-#' is substantially faster than the old iterative label-propagation approach and
-#' assigns every reachable point above `hmin`, eliminating unlabeled-point
-#' artefacts without requiring a probability threshold.
+#' Build a [lidR::segment_trees()] algorithm for geometry-weighted least-cost crown segmentation.
+#' This seeded, allometrically constrained graph search uses up to eight
+#' horizontal neighbors per eligible return by default. Each crown axis stays
+#' fixed at the treetop XY coordinates. A priority queue expands the lowest
+#' cumulative cost first. Only a strictly cheaper path replaces a label.
+#'
+#' Each step adds weighted horizontal separation (alpha), absolute height
+#' difference (beta), and the sum of absolute differences in local anisotropy
+#' and verticality (gamma). Setting gamma = 0 removes this contribution but
+#' still computes both features. The density penalty (eta) scales the shortfall
+#' below two neighbors at the less dense endpoint. The radius penalty (delta)
+#' scales the positive excess over the profile radius at the target height.
+#'
+#' Growth stops beyond that radius plus the smaller of 2 m and 40 percent
+#' of the base radius (crown_a times treetop height raised to crown_b).
+#' Subsequent filling does not reapply this limit. One pass uses labeled
+#' neighbors and the horizontal and height terms alone. A broader search
+#' then uses the nearest labeled return in XY within 3.5 times the larger
+#' of the eigenfeature and density radii. Returns below hmin and remaining
+#' unassigned returns have missing IDs.
 #'
 #' @inheritParams allometric_li_geodesic
 #' @param alpha XY-distance edge-cost weight.
@@ -390,9 +402,9 @@ allometric_li_geodesic <- function(
 #' las <- lidR::decimate_points(las, lidR::random_per_voxel(0.33, 1L))
 #' las <- lidR::classify_ground(las, lidR::ptd())
 #' las <- lidR::normalize_height(las, lidR::tin())
-#' las_rw <- lidR::segment_trees(
+#' las_gw <- lidR::segment_trees(
 #'   las,
-#'   allometric_random_walker(
+#'   allometric_geometry_weighted(
 #'     seeds = NULL,
 #'     hmin = 2,
 #'     k = 8,
@@ -409,8 +421,8 @@ allometric_li_geodesic <- function(
 #'     verbose = FALSE
 #'   )
 #' )
-#' lidR::plot(las_rw, color = "treeID")
-allometric_random_walker <- function(
+#' lidR::plot(las_gw, color = "treeID")
+allometric_geometry_weighted <- function(
   seeds = NULL,
   hmin = 2,
   k = 8,
@@ -461,7 +473,7 @@ allometric_random_walker <- function(
     }
 
     if (isTRUE(verbose)) {
-      message(sprintf("allometric_random_walker(): %d points, %d seeds", n, nrow(seeds_df)))
+      message(sprintf("allometric_geometry_weighted(): %d points, %d seeds", n, nrow(seeds_df)))
     }
 
     ids <- .Call(
@@ -493,13 +505,47 @@ allometric_random_walker <- function(
   lidR::plugin_its(f, omp = TRUE, raster_based = FALSE)
 }
 
-#' Allometric Supervoxel Segmentation
+#' Deprecated name for Geometry-weighted
 #'
-#' Builds a supervoxel-graph segmentation algorithm for
-#' [lidR::segment_trees()]. Occupied voxels are segmented first and resulting
-#' IDs are propagated back to points. The implementation includes small-island
-#' cleanup and backfilling so isolated unlabeled speckles are less likely to be
-#' left behind inside crowns.
+#' Soft-deprecated in spanner 2.0.0. Use [allometric_geometry_weighted()] with
+#' the same arguments. This compatibility wrapper issues a deprecation warning.
+#'
+#' @inheritParams allometric_geometry_weighted
+#' @return A `PointCloudBased` `IndividualTreeSegmentation` algorithm object.
+#' @export
+allometric_random_walker <- function(
+  seeds = NULL,
+  hmin = 2,
+  k = 8,
+  alpha = 1,
+  beta = 0.5,
+  gamma = 0.5,
+  delta = 1.5,
+  eta = 1,
+  crown_a = 0.35,
+  crown_b = 0.65,
+  eigen_radius = 1.0,
+  density_radius = 1.0,
+  crown_profile = c("beta", "parabolic", "cone"),
+  verbose = FALSE,
+  seed_window = .crown_seed_window
+) {
+  .Deprecated("allometric_geometry_weighted", package = "spanner")
+  allometric_geometry_weighted(
+    seeds = seeds, hmin = hmin, k = k, alpha = alpha, beta = beta,
+    gamma = gamma, delta = delta, eta = eta, crown_a = crown_a,
+    crown_b = crown_b, eigen_radius = eigen_radius, density_radius = density_radius,
+    crown_profile = crown_profile, verbose = verbose, seed_window = seed_window
+  )
+}
+
+#' Supervoxel
+#'
+#' Supervoxel is a seeded, allometrically constrained graph method for
+#' [lidR::segment_trees()]. It grows crowns on a graph of occupied voxel
+#' centroids, fills gaps, cleans small islands and maps labels back to
+#' returns. By default, edge cleanup refines weakly supported, contested
+#' margins while preserving the treetop cell.
 #'
 #' @inheritParams allometric_li_geodesic
 #' @param voxel_size Voxel edge size in map units.
@@ -511,7 +557,7 @@ allometric_random_walker <- function(
 #' @param verticality_weight Weight for verticality differences.
 #' @param density_weight Weight for voxel density-gap penalties.
 #' @param allometry_weight Weight for allometric penalties.
-#' @inheritParams allometric_random_walker
+#' @inheritParams allometric_geometry_weighted
 #' @param edge_cleanup Apply apex-preserving contested-cell edge cleanup after
 #'   segmentation (default). Set to `FALSE` to return the untrimmed labels.
 #' @param crown_splitting Apply the separate experimental supported-peak splitter

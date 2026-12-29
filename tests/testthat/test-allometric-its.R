@@ -15,11 +15,11 @@ test_that("automatic seeding reproduces the two-site assessment settings", {
   las <- lidR::LAS(xy)
   seeds <- lidR::locate_trees(las, lidR::lmf(function(z) pmax(2, 1.85 + .074 * z), hmin = 2))
   expect_equal(nrow(seeds), 2L)
-  expect_identical(allometric_random_walker()(las),
-                   allometric_random_walker(seeds = seeds, k = 8)(las))
+  expect_identical(allometric_geometry_weighted()(las),
+                   allometric_geometry_weighted(seeds = seeds, k = 8)(las))
   expect_identical(allometric_supervoxel_segment()(las),
                    allometric_supervoxel_segment(seeds = seeds, edge_cleanup = TRUE)(las))
-  for (algorithm in list(allometric_random_walker, allometric_supervoxel_segment)) {
+  for (algorithm in list(allometric_geometry_weighted, allometric_supervoxel_segment)) {
     expect_true(all(is.na(algorithm(hmin = 20)(las))))
     expect_true(all(is.na(algorithm(seeds = seeds[0, ])(las))))
   }
@@ -61,7 +61,7 @@ test_that("algorithms return valid integer IDs", {
 
   algos <- list(
     spanner::allometric_li_geodesic(hmin = 2, k = 8, geodesic_threshold = 8),
-    spanner::allometric_random_walker(hmin = 2, k = 8),
+    spanner::allometric_geometry_weighted(hmin = 2, k = 8),
     spanner::allometric_supervoxel_segment(hmin = 2, voxel_size = 0.75, merge_threshold = 6)
   )
 
@@ -80,7 +80,7 @@ test_that("algorithms are accepted by segment_trees", {
 
   algos <- list(
     spanner::allometric_li_geodesic(hmin = 2, k = 8, geodesic_threshold = 8),
-    spanner::allometric_random_walker(hmin = 2, k = 8),
+    spanner::allometric_geometry_weighted(hmin = 2, k = 8),
     spanner::allometric_supervoxel_segment(hmin = 2, voxel_size = 0.8, merge_threshold = 6)
   )
 
@@ -92,4 +92,50 @@ test_that("algorithms are accepted by segment_trees", {
     expect_true("treeID" %in% names(seg@data))
     expect_length(seg@data$treeID, lidR::npoints(seg))
   }
+})
+
+test_that("Geometry-weighted preserves IDs, missing values and lidR integration", {
+  xy <- data.frame(X = c(0, .55, 1.15, 3.9, 4.5, 5, 0, 4),
+                   Y = c(0, .1, 0, 0, .1, 0, 0, 0),
+                   Z = c(14, 12, 10, 9, 10, 11, 1, .5))
+  tops <- xy[c(6, 1), ]
+  two <- c(1L, 1L, 1L, 2L, 2L, 2L, NA_integer_, NA_integer_)
+  one <- c(rep(1L, 6), NA_integer_, NA_integer_)
+  cases <- list(auto = list(), supplied = list(seeds = tops),
+                wide = list(seed_window = function(z) rep(14, length(z))),
+                legacy = list(seed_window = NULL), zero_weight = list(gamma = 0),
+                cone = list(crown_profile = "cone"),
+                parabolic = list(crown_profile = "parabolic"),
+                override = list(seeds = tops, seed_window = 14))
+  expect_identical(formals(allometric_random_walker),
+                   formals(allometric_geometry_weighted))
+  for (case in names(cases)) {
+    expected <- if (case == "wide") one else two
+    primary <- do.call(allometric_geometry_weighted, cases[[case]])
+    expect_warning(
+      compat <- do.call(allometric_random_walker, cases[[case]]),
+      "allometric_geometry_weighted", class = "deprecatedWarning"
+    )
+    for (algorithm in list(primary, compat)) {
+      ids <- algorithm(lidR::LAS(xy))
+      expect_identical(ids, expected, info = case)
+      seg <- lidR::segment_trees(lidR::LAS(xy), algorithm)
+      expect_identical(seg@data$treeID, expected, info = case)
+    }
+  }
+})
+
+test_that("the compatibility wrapper forwards promises without forcing seeds", {
+  tops <- data.frame(X = 0, Y = 0, Z = 14)
+  forced <- FALSE
+  expect_warning(
+    algorithm <- allometric_random_walker(
+      seeds = { forced <- TRUE; tops },
+      seed_window = stop("supplied seeds should bypass detection")
+    ),
+    "allometric_geometry_weighted"
+  )
+  expect_false(forced)
+  expect_identical(algorithm(lidR::LAS(tops)), 1L)
+  expect_true(forced)
 })

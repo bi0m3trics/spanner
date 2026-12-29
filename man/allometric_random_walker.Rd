@@ -2,7 +2,7 @@
 % Please edit documentation in R/allometric_algorithms.R
 \name{allometric_random_walker}
 \alias{allometric_random_walker}
-\title{Allometric Random-Walker Segmentation}
+\title{Deprecated name for Geometry-weighted}
 \usage{
 allometric_random_walker(
   seeds = NULL,
@@ -65,39 +65,6 @@ previous window. Supplying treetops bypasses automatic seeding.}
 A \code{PointCloudBased} \code{IndividualTreeSegmentation} algorithm object.
 }
 \description{
-Builds a seeded priority-queue graph segmentation algorithm for
-\code{\link[lidR:segment_trees]{lidR::segment_trees()}}. Seeds are expanded via a Dijkstra-style wavefront
-using multi-feature weighted edge costs — XY distance, vertical separation,
-local eigenfeature contrast, density-gap, and allometric exceedance — combined
-with a hard allometric crown-size cutoff. The single-pass O(n log n) design
-is substantially faster than the old iterative label-propagation approach and
-assigns every reachable point above \code{hmin}, eliminating unlabeled-point
-artefacts without requiring a probability threshold.
-}
-\examples{
-LASfile <- system.file("extdata", "ALS_Clip.laz", package = "spanner")
-las <- lidR::readLAS(LASfile, select = "xyz")
-las <- lidR::decimate_points(las, lidR::random_per_voxel(0.33, 1L))
-las <- lidR::classify_ground(las, lidR::ptd())
-las <- lidR::normalize_height(las, lidR::tin())
-las_rw <- lidR::segment_trees(
-  las,
-  allometric_random_walker(
-    seeds = NULL,
-    hmin = 2,
-    k = 8,
-    alpha = 1,
-    beta = 0.5,
-    gamma = 0.5,
-    delta = 1.5,
-    eta = 1,
-    crown_a = 0.35,
-    crown_b = 0.65,
-    eigen_radius = 1,
-    density_radius = 1,
-    crown_profile = c("beta", "parabolic", "cone"),
-    verbose = FALSE
-  )
-)
-lidR::plot(las_rw, color = "treeID")
+Soft-deprecated in spanner 2.0.0. Use \code{\link[=allometric_geometry_weighted]{allometric_geometry_weighted()}} with
+the same arguments. This compatibility wrapper issues a deprecation warning.
 }

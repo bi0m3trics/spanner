@@ -2,7 +2,7 @@
 % Please edit documentation in R/allometric_algorithms.R
 \name{allometric_li_geodesic}
 \alias{allometric_li_geodesic}
-\title{Allometric Li-Style Geodesic Segmentation}
+\title{Geodesic}
 \usage{
 allometric_li_geodesic(
   seeds = NULL,
@@ -75,10 +75,10 @@ precedence. The geodesic growth settings are the same for both modes.}
 A \code{PointCloudBased} \code{IndividualTreeSegmentation} algorithm object.
 }
 \description{
-Builds a point-cloud-based individual tree segmentation algorithm object
-compatible with \code{\link[lidR:segment_trees]{lidR::segment_trees()}}. The method is inspired by Li et al.
-(2012), with allometric crown constraints, moving crown centers, and
-geodesic growing over a local kNN graph.
+Geodesic is a seeded, allometrically constrained graph method for
+\code{\link[lidR:segment_trees]{lidR::segment_trees()}}. Inspired by Li et al. (2012), it uses up to 12
+horizontal neighbors per return by default and allows the crown center
+to move as the crown grows.
 }
 \examples{
 LASfile <- system.file("extdata", "ALS_Clip.laz", package = "spanner")

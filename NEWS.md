@@ -4,6 +4,11 @@
 
 ## Airborne crown segmentation
 
+- Renamed `allometric_random_walker()` to `allometric_geometry_weighted()`.
+  The old name remains exported with a deprecation warning. The name reflects
+  deterministic geometry-weighted least-cost crown segmentation. Arguments,
+  defaults and the compiled search are unchanged by the rename.
+
 - Added an opt-in `seed_mode = "higher_recall"` to `allometric_li_geodesic()`.
   The default uses the paper's original local-maximum window.
 
@@ -11,12 +16,12 @@
   cells, preserving each crown's apex cell and retained tree IDs.
 - Added the separate experimental `supervoxel_split_crowns()` supported-peak and
   saddle rule. Splitting can trade precision for recall and remains opt-in.
-- Random walker now defaults to eight neighbors. Both random walker and
-  supervoxel use a height-dependent local-maximum window of
+- Geometry-weighted now defaults to eight neighbors. Both Geometry-weighted and
+  Supervoxel use a height-dependent local-maximum window of
   `pmax(2, 1.85 + 0.074 * z)` metres for automatic seeds.
 - Supervoxel enables edge cleanup by default; supported-peak splitting remains
   experimental and off. To recover the earlier package defaults, set
-  `seed_window = NULL` and either `k = 15` (walker) or `edge_cleanup = FALSE`
+  `seed_window = NULL` and either `k = 15` (Geometry-weighted) or `edge_cleanup = FALSE`
   (supervoxel). Explicit seed coordinates still take precedence.
 - Ported the assessment's C++ implementations to registered Rcpp interfaces,
   removing the separate Windows DLL requirement. Sparse cell and label indexing
@@ -85,7 +90,7 @@ rewriting the surrounding workflow.
 
 ## Canopy and ALS tools
 
-* `allometric_li_geodesic()`, `allometric_random_walker()`, and
+* `allometric_li_geodesic()`, `allometric_geometry_weighted()`, and
   `allometric_supervoxel_segment()` provide `lidR::segment_trees()`-compatible
   allometric individual-tree segmentation for normalized ALS data.
 * `compute_lai()` estimates rasterized LAI/LAD from normalized point clouds.

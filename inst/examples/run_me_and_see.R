@@ -143,25 +143,25 @@ opt_chunk_buffer(ctg) <- 20
 opt_chunk_alignment(ctg) <- c(0, 0)
 opt_progress(ctg) <- TRUE
 
-my_catalog_segmentation_allometric_random_walker <- function(chunk)
+my_catalog_segmentation_allometric_geometry_weighted <- function(chunk)
 {
   las <- readLAS(chunk)
   if (is.empty(las)) return(NULL)
 
-  seeds_rw <- lidR::locate_trees(
+  seeds_gw <- lidR::locate_trees(
     las,
     lidR::lmf(ws = function(z) pmin(12, pmax(3, 0.1 * z + 3)), hmin = 2)
   )
 
-  seeds_rw <- lidR::locate_trees(
+  seeds_gw <- lidR::locate_trees(
     las,
     lidR::lmf(ws = function(z) pmin(12, pmax(2.7, 0.1 * z + 2.7)), hmin = 2)
   )
 
   trees <- segment_trees(
     las,
-    allometric_random_walker(
-      seeds = seeds_rw,
+    allometric_geometry_weighted(
+      seeds = seeds_gw,
       hmin = 2,
       k = 15,
       alpha = 1.2,
@@ -207,12 +207,12 @@ my_catalog_segmentation_allometric_random_walker <- function(chunk)
 
 opt    <- list(need_buffer = TRUE,   # catalog_apply will throw an error if buffer = 0
                automerge   = FALSE)  # keep as list of lists; merge manually after unwrapping terra objects
-output_rw <- catalog_apply(ctg, my_catalog_segmentation_allometric_random_walker, .options = opt)
+output_gw <- catalog_apply(ctg, my_catalog_segmentation_allometric_geometry_weighted, .options = opt)
 
 extract_part <- function(x, idx) if (!is.null(x)) x[[idx]] else NULL
-pts_list <- lapply(output_rw, extract_part, idx = 1)
-crowns_list <- lapply(output_rw, extract_part, idx = 2)
-chm_list <- lapply(output_rw, extract_part, idx = 3)
+pts_list <- lapply(output_gw, extract_part, idx = 1)
+crowns_list <- lapply(output_gw, extract_part, idx = 2)
+chm_list <- lapply(output_gw, extract_part, idx = 3)
 chm_list <- lapply(chm_list, terra::unwrap)
 
 pts_list <- Filter(Negate(is.null), pts_list)
@@ -221,24 +221,24 @@ chm_list <- Filter(Negate(is.null), chm_list)
 
 if (length(pts_list) == 0 || length(crowns_list) == 0 || length(chm_list) == 0) stop("No trees found. Check inputs and parameters.")
 
-pts_all_rw <- do.call(rbind, pts_list)
-crowns_all_rw <- do.call(rbind, crowns_list)
-chm_rw <- do.call(terra::merge, chm_list)
+pts_all_gw <- do.call(rbind, pts_list)
+crowns_all_gw <- do.call(rbind, crowns_list)
+chm_gw <- do.call(terra::merge, chm_list)
 
 # ==============================================================================
 
-# allometric_random_walker
+# Geometry-weighted (custom settings)
 # Pre-compute seeds with a wider LMF window to control seed count directly.
 # Increase the coefficient (0.1) or the intercept (3) to get fewer seeds.
-seeds_rw <- lidR::locate_trees(
+seeds_gw <- lidR::locate_trees(
   las,
   lidR::lmf(ws = function(z) pmin(12, pmax(2.7, 0.1 * z + 2.7)), hmin = 2)
 )
 
-las_rw <- segment_trees(
+las_gw <- segment_trees(
   las,
-  allometric_random_walker(
-    # seeds = seeds_rw,
+  allometric_geometry_weighted(
+    # seeds = seeds_gw,
     seeds = NULL,
     hmin = 2,
     k = 15,
@@ -256,12 +256,12 @@ las_rw <- segment_trees(
   )
 )
 
-lidR::plot(las_rw, color = "treeID")
+lidR::plot(las_gw, color = "treeID")
 
-las_rw <- spanner::colorize_las(las_rw, method = "attr",
+las_gw <- spanner::colorize_las(las_gw, method = "attr",
                                 attribute_name = "treeID",
                                 palette = random.colors(500))
-lidRviewer::view(las_rw)
+lidRviewer::view(las_gw)
 
 # ==============================================================================
 # ==============================================================================
@@ -386,9 +386,9 @@ lidRviewer::view(las_sv)
 
 message("Done. All algorithms ran successfully.")
 
-pts_all <- pts_all_rw
-crowns_all <- crowns_all_rw
-chm <- chm_rw
+pts_all <- pts_all_gw
+crowns_all <- crowns_all_gw
+chm <- chm_gw
 
 
 library(ggplot2)
