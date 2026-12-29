@@ -60,6 +60,12 @@ orientation.  Calls \code{cppCylinderFit()} with \code{method = "ransac"} per sl
 }
 \examples{
 \donttest{
+LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+sf::st_crs(las) <- 26912
+map <- find_trees(las, use_raster_eigen())
+las_v <- tree_points(las, map, assign_voronoi())
+las_s <- stem_points(las_v, map, stem_eigen())
 segs <- stem_segments(las_s, map,
           method = seg_ransac_cylinder(dz = 0.5, max_angle = 20))
 }

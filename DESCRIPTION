@@ -45,6 +45,7 @@ Imports:
     RANN,
     cppRouting,
     sf,
+    methods,
     stats,
     terra,
     sfheaders,

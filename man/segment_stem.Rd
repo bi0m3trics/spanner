@@ -82,6 +82,8 @@ Default \code{0.60}.}
 \item{hough_min_votes}{integer. Minimum Hough accumulator votes.
 Default \code{15L}.}
 
+\item{ncpu}{Integer. Number of CPU threads for stem fitting. Defaults to one.}
+
 \item{voxel_thin}{numeric or \code{NULL}. If non-NULL, the LAS is voxel-thinned
 to this resolution (m) using \code{\link[lidR:decimate_points]{lidR::decimate_points()}} with
 \code{\link[lidR:barycenter_per_voxel]{lidR::barycenter_per_voxel()}} before circle fitting. The barycenter

@@ -31,7 +31,11 @@ threshold filter (Wang et al. 2020 LeWoS framework).  Set \code{method = "eigen"
 }
 \examples{
 \donttest{
-# (continuing from tree_points example)
+LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+sf::st_crs(las) <- 26912
+map <- find_trees(las, use_raster_eigen())
+las_v <- tree_points(las, map, assign_voronoi())
 las_s <- stem_points(las_v, map, method = stem_eigen(neigh_k = 20L))
 }
 

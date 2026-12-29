@@ -27,6 +27,9 @@ function's documentation for the full parameter list including \code{k},
 }
 \examples{
 \donttest{
+LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+sf::st_crs(las) <- 26912
 map   <- find_trees(las, use_raster_eigen())
 las_g <- tree_points(las, map,
            method = assign_graph(k = 50,

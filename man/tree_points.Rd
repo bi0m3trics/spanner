@@ -41,6 +41,9 @@ for crown delineation; also the most computationally expensive.}
 }
 \examples{
 \donttest{
+LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+sf::st_crs(las) <- 26912
 map <- find_trees(las, use_raster_eigen())
 
 # Voronoi – every point gets a tree ID

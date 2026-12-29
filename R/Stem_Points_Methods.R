@@ -34,7 +34,11 @@
 #'
 #' @examples
 #' \donttest{
-#' # (continuing from tree_points example)
+#' LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+#' las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+#' sf::st_crs(las) <- 26912
+#' map <- find_trees(las, use_raster_eigen())
+#' las_v <- tree_points(las, map, assign_voronoi())
 #' las_s <- stem_points(las_v, map, method = stem_eigen(neigh_k = 20L))
 #' }
 #'
@@ -91,6 +95,11 @@ stem_eigen <- function(...) {
 #'
 #' @examples
 #' \donttest{
+#' LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+#' las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+#' sf::st_crs(las) <- 26912
+#' map <- find_trees(las, use_raster_eigen())
+#' las_v <- tree_points(las, map, assign_voronoi())
 #' las_h <- stem_points(las_v, map,
 #'            method = stem_hough(h_base_lo = 1, h_base_hi = 2.5,
 #'                               max_d = 0.5, min_votes = 5L))

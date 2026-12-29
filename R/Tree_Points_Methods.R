@@ -87,6 +87,9 @@ assign_voronoi <- function(max_dist = -1.0) {
 #'
 #' @examples
 #' \donttest{
+#' LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+#' las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+#' sf::st_crs(las) <- 26912
 #' map   <- find_trees(las, use_raster_eigen())
 #' las_c <- tree_points(las, map, method = assign_crop(l = 1.5))
 #' }
@@ -143,6 +146,9 @@ assign_crop <- function(l = 1.0, circle = TRUE) {
 #'
 #' @examples
 #' \donttest{
+#' LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+#' las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+#' sf::st_crs(las) <- 26912
 #' map   <- find_trees(las, use_raster_eigen())
 #' las_g <- tree_points(las, map,
 #'            method = assign_graph(k = 50,

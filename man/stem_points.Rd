@@ -39,6 +39,11 @@ More robust to mixed-return and MLS noise; does not separate branches.}
 }
 \examples{
 \donttest{
+LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+sf::st_crs(las) <- 26912
+map <- find_trees(las, use_raster_eigen())
+las_v <- tree_points(las, map, assign_voronoi())
 # Eigen + LeWoS label propagation (TLS-optimised; add neigh_k=30 for MLS)
 las_e <- stem_points(las_v, map, method = stem_eigen(neigh_k = 20L))
 

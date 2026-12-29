@@ -77,6 +77,7 @@
 #'   Default `0.60`.
 #' @param hough_min_votes integer. Minimum Hough accumulator votes.
 #'   Default `15L`.
+#' @param ncpu Integer. Number of CPU threads for stem fitting. Defaults to one.
 #' @param voxel_thin numeric or `NULL`. If non-NULL, the LAS is voxel-thinned
 #'   to this resolution (m) using [lidR::decimate_points()] with
 #'   [lidR::barycenter_per_voxel()] before circle fitting. The barycenter

@@ -38,6 +38,12 @@ less robust to outliers.}
 }
 \examples{
 \donttest{
+LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+sf::st_crs(las) <- 26912
+map <- find_trees(las, use_raster_eigen())
+las_v <- tree_points(las, map, assign_voronoi())
+las_e <- stem_points(las_v, map, stem_eigen())
 segs_r <- stem_segments(las_e, map,
             method = seg_ransac_cylinder(dz = 0.5, max_angle = 20))
 

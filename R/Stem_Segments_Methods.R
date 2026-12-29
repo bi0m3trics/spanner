@@ -150,6 +150,12 @@
 #'
 #' @examples
 #' \donttest{
+#' LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+#' las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+#' sf::st_crs(las) <- 26912
+#' map <- find_trees(las, use_raster_eigen())
+#' las_v <- tree_points(las, map, assign_voronoi())
+#' las_s <- stem_points(las_v, map, stem_eigen())
 #' segs <- stem_segments(las_s, map,
 #'           method = seg_ransac_cylinder(dz = 0.5, max_angle = 20))
 #' }
@@ -212,6 +218,12 @@ seg_ransac_cylinder <- function(dz              = 0.5,
 #'
 #' @examples
 #' \donttest{
+#' LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+#' las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+#' sf::st_crs(las) <- 26912
+#' map <- find_trees(las, use_raster_eigen())
+#' las_v <- tree_points(las, map, assign_voronoi())
+#' las_s <- stem_points(las_v, map, stem_eigen())
 #' segs <- stem_segments(las_s, map, method = seg_irls_cylinder())
 #' }
 #'
@@ -275,6 +287,12 @@ seg_irls_cylinder <- function(dz              = 0.5,
 #'
 #' @examples
 #' \donttest{
+#' LASfile <- system.file("extdata", "TLS_Clip.laz", package = "spanner")
+#' las <- lidR::readTLSLAS(LASfile, select = "xyzcr", filter = "-filter_with_voxel 0.01")
+#' sf::st_crs(las) <- 26912
+#' map <- find_trees(las, use_raster_eigen())
+#' las_v <- tree_points(las, map, assign_voronoi())
+#' las_s <- stem_points(las_v, map, stem_eigen())
 #' segs <- stem_segments(las_s, map,
 #'           method = seg_bf_cylinder(max_angle = 45, n_best = 25L))
 #' }
