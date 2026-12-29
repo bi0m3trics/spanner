@@ -23,7 +23,7 @@ jobs:
           error-on: '"error"'
   release:
     needs: check
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish spanner 2.0.0')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -35,6 +35,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view v2.0.0 >/dev/null 2>&1; then
+            echo "Release v2.0.0 already exists"
+            exit 0
+          fi
           grep -qx 'Version: 2.0.0' DESCRIPTION
           sed '/^# spanner 1\.0\.5/,$d' NEWS.md > "$RUNNER_TEMP/notes.md"
           gh release create v2.0.0 --target "$GITHUB_SHA" --latest --title "spanner 2.0.0" --notes-file "$RUNNER_TEMP/notes.md"
