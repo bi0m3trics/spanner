@@ -11,7 +11,7 @@ Definition of spanner <br/>1 (chiefly British): WRENCH <br/>2: a wrench that has
 Install **spanner 2.0.0** from GitHub with R (>= 4.0.0), lidR (>= 4.3.3) and a C++ toolchain. See the [release notes](NEWS.md) for changes to crown segmentation defaults and the staged TLS/MLS workflow.
 
 ``` r
-remotes::install_github("bi0m3trics/spanner@v2.0.0")
+remotes::install_github("bi0m3trics/spanner@a65fe41adeb0c01f3037e223d3844c42ccc10c13")
 
 # For ongoing development
 remotes::install_github("bi0m3trics/spanner@devel")
