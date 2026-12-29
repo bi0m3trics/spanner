@@ -56,6 +56,7 @@ Imports:
 Depends: 
     R (>= 4.0.0),
     lidR (>= 4.3.3)
+Remotes: bi0m3trics/houghPrimitives
 Suggests: 
     houghPrimitives,
     testthat (>= 3.0.0),
