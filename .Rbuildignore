@@ -4,5 +4,11 @@
 ^\.github$
 ^img$
 ^\.vscode$
+^\.positai$
+^\.claude$
 ^cran-comments\.md$
 ^CRAN-SUBMISSION$
+^ignoreme$
+^tiles$
+^spanner\.zip$
+^tests/testthat/Rplots\.pdf$

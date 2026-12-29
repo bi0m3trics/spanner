@@ -1,3 +1,121 @@
+# spanner 2.0.0 (2026-12-28)
+
+- Requires lidR 4.3.3 or later, as in spanner 1.0.5.
+
+## Airborne crown segmentation
+
+- Added an opt-in `seed_mode = "higher_recall"` to `allometric_li_geodesic()`.
+  The default uses the paper's original local-maximum window.
+
+- Added `supervoxel_edge_cleanup()` for contested, weakly supported crown-edge
+  cells, preserving each crown's apex cell and retained tree IDs.
+- Added the separate experimental `supervoxel_split_crowns()` supported-peak and
+  saddle rule. Splitting can trade precision for recall and remains opt-in.
+- Random walker now defaults to eight neighbors. Both random walker and
+  supervoxel use a height-dependent local-maximum window of
+  `pmax(2, 1.85 + 0.074 * z)` metres for automatic seeds.
+- Supervoxel enables edge cleanup by default; supported-peak splitting remains
+  experimental and off. To recover the earlier package defaults, set
+  `seed_window = NULL` and either `k = 15` (walker) or `edge_cleanup = FALSE`
+  (supervoxel). Explicit seed coordinates still take precedence.
+- Ported the assessment's C++ implementations to registered Rcpp interfaces,
+  removing the separate Windows DLL requirement. Sparse cell and label indexing
+  avoid allocations proportional to coordinate extent or maximum tree ID.
+- Post-processors preserve point order, XYZ, other attributes and unclassified
+  labels, and do not modify the input LAS by reference. Boundary, support,
+  integer-overflow and empty-input cases have targeted regression tests.
+
+## New staged TLS/MLS pipeline
+
+spanner 2.0 adds an explicit five-stage workflow for terrestrial and mobile
+lidar tree attribute estimation:
+
+```r
+find_trees() -> tree_points() -> stem_points() -> stem_segments() -> tree_inventory()
+```
+
+Each stage dispatches on a swappable method object, so users can change tree
+detection, point assignment, stem classification, or stem fitting without
+rewriting the surrounding workflow.
+
+* `find_trees()` detects tree locations and returns an `sf` POINT table with
+  `TreeID`, `Radius`, and `Error` fields.
+* `tree_points()` assigns lidar points to tree IDs and returns a `LAS` object
+  with a `treeID` column.
+* `stem_points()` labels stem points before geometric fitting.
+* `stem_segments()` fits per-tree, per-height-slice stem geometry.
+* `tree_inventory()` rolls map, point cloud, segment, volume, and quality
+  outputs into a tree-level inventory.
+
+## New method factories
+
+* `use_raster_eigen()` wraps the existing `get_raster_eigen_treelocs()` tree
+  detector for use in the staged workflow.
+* `use_hough()` adds a Hough slice-stack tree detector for TLS/MLS data.
+* `assign_voronoi()` adds fast nearest-tree point assignment with an optional
+  maximum distance.
+* `assign_crop()` adds fixed-radius or fixed-square tree assignment around
+  seed locations.
+* `assign_graph()` wraps the existing `segment_graph()` workflow as a pipeline
+  point-assignment method.
+* `stem_eigen()` wraps `classify_lw_points()` for eigen/LeWoS-style stem
+  classification.
+* `stem_hough()` adds Hough-based per-tree stem point labelling for noisy or
+  mixed-density mobile lidar data.
+* `seg_ransac_cylinder()` fits 3-D RANSAC cylinders by height slice.
+* `seg_irls_cylinder()` fits 3-D IRLS cylinders by height slice.
+* `seg_bf_cylinder()` adds a brute-force RANSAC cylinder option for leaning or
+  heavily occluded stems.
+
+## Backward compatibility
+
+* `get_raster_eigen_treelocs()`, `segment_graph()`, and `process_tree_data()`
+  remain available and can be mixed with the v2 staged workflow.
+
+## Inventory, quality, and refitting changes
+
+* `process_tree_data()` now accepts v2 segment tables and automatically uses
+  `compute_stem_volume()` when a segment table is supplied but no volume table
+  is provided.
+* `assess_tree_quality()` now accepts both `stem_segments()` and legacy
+  `segment_stem()` outputs. Optional diagnostic columns such as `RANSAC_err`
+  and `Inlier_frac` are filled or omitted from scoring when unavailable.
+* `refit_trees()` works with the stem terminology and segment-table schemas
+  used by the v2 pipeline.
+
+## Canopy and ALS tools
+
+* `allometric_li_geodesic()`, `allometric_random_walker()`, and
+  `allometric_supervoxel_segment()` provide `lidR::segment_trees()`-compatible
+  allometric individual-tree segmentation for normalized ALS data.
+* `compute_lai()` estimates rasterized LAI/LAD from normalized point clouds.
+* `compute_pad_voxels()` estimates voxelized plant area density and pulse
+  accounting fields.
+* `compute_transmittance_raster()` converts PAD voxels into Beer-Lambert canopy
+  transmittance rasters.
+* `branch_metrics()` scores branch-candidate points from `eigen_metrics()`.
+* `classify_lw_points()` provides unified stem, branch, and other point
+  classification.
+
+## Internal C++ improvements
+
+* Added Hough stack-map and per-tree stem-labelling back ends:
+  `C_stack_map()`, `C_hough_stem_points()`, and `C_hough_stem_plot()`.
+* Added fast tree-ID assignment back ends: `C_tree_ids_voronoi()` and
+  `C_tree_ids_crop()`.
+* Added batch cylinder fitting back ends: `C_ransac_plot_cylinders()` and
+  `C_irls_plot_cylinders()`.
+* Added `C_ransac_stem_slices()` for the legacy `segment_stem()` path.
+
+## Documentation and examples
+
+* Added documentation for the five pipeline stages and their method factories.
+* Added an MLS example using `inst/extdata/MLS_Clip.laz` that demonstrates
+  `find_trees() -> tree_points() -> stem_points() -> stem_segments() ->
+  tree_inventory()`.
+* Updated README language from a collection of standalone tools to a staged
+  workflow centered on interchangeable methods.
+
 # spanner 1.0.5
 
 * Resubmission following the restoration of the required package 'lidR'
@@ -88,3 +206,4 @@
 # spanner 0.0.0.9000
 
 * Added a `NEWS.md` file to track changes to the package.
+
